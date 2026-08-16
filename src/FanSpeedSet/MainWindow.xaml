@@ -1,0 +1,243 @@
+<Window
+    x:Class="FanSpeedSet.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:viewModels="using:FanSpeedSet.ViewModels">
+    <Grid
+        x:Name="RootGrid"
+        Background="{StaticResource CanvasBrush}"
+        Loaded="RootGrid_Loaded"
+        RequestedTheme="Dark">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Background="{StaticResource HeaderBrush}" Padding="28,22">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Image
+                Width="38"
+                Height="38"
+                Margin="0,0,14,0"
+                VerticalAlignment="Center"
+                Source="Assets/FanSpeedSet.png" />
+            <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock
+                    FontFamily="Bahnschrift SemiBold"
+                    FontSize="27"
+                    Foreground="White"
+                    Text="Alienware Fan Speed Set" />
+                <TextBlock
+                    x:Name="HardwareText"
+                    FontFamily="Segoe UI Variable Text"
+                    FontSize="13"
+                    Foreground="#FFBFCAC4"
+                    Text="Detecting Alienware thermal controls..." />
+            </StackPanel>
+            <Button
+                x:Name="RefreshButton"
+                Grid.Column="2"
+                Width="42"
+                Height="42"
+                Click="RefreshButton_Click"
+                IsEnabled="False">
+                <SymbolIcon Symbol="Refresh" />
+                <ToolTipService.ToolTip>
+                    <ToolTip Content="Refresh readings" />
+                </ToolTipService.ToolTip>
+            </Button>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel
+                MaxWidth="860"
+                HorizontalAlignment="Stretch"
+                Padding="28,24,28,32"
+                Spacing="18">
+                <InfoBar
+                    x:Name="StatusInfoBar"
+                    IsClosable="False"
+                    IsOpen="True"
+                    Message="Connecting to the firmware interface."
+                    Severity="Informational"
+                    Title="Starting" />
+
+                <ProgressBar x:Name="BusyIndicator" IsIndeterminate="True" />
+
+                <ItemsControl x:Name="FanItems" ItemsSource="{x:Bind FanChannels}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="viewModels:FanChannelViewModel">
+                            <Border
+                                Margin="0,0,0,12"
+                                Padding="20"
+                                Background="{StaticResource PanelBrush}"
+                                BorderBrush="{StaticResource DividerBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                                <Grid ColumnSpacing="18" RowSpacing="14">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Spacing="3">
+                                        <TextBlock
+                                            FontFamily="Bahnschrift SemiBold"
+                                            FontSize="19"
+                                            Foreground="{StaticResource PrimaryTextBrush}"
+                                            Text="{x:Bind DisplayName}" />
+                                        <TextBlock
+                                            FontFamily="Segoe UI Variable Text"
+                                            FontSize="12"
+                                            Foreground="{StaticResource SecondaryTextBrush}"
+                                            Text="{x:Bind DetailText, Mode=OneWay}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" Spacing="1">
+                                        <TextBlock
+                                            HorizontalAlignment="Right"
+                                            FontFamily="Bahnschrift SemiBold"
+                                            FontSize="24"
+                                            Foreground="{StaticResource AccentBrush}"
+                                            Text="{x:Bind RpmText, Mode=OneWay}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Right"
+                                            FontFamily="Segoe UI Variable Text"
+                                            FontSize="12"
+                                            Foreground="{StaticResource SecondaryTextBrush}"
+                                            Text="{x:Bind ReadingSummary, Mode=OneWay}" />
+                                    </StackPanel>
+
+                                    <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="112" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontFamily="Segoe UI Variable Text"
+                                            Foreground="{StaticResource PrimaryTextBrush}"
+                                            Text="Boost request" />
+                                        <Slider
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            IsEnabled="{x:Bind CanApply, Mode=OneWay}"
+                                            Maximum="100"
+                                            Minimum="0"
+                                            StepFrequency="1"
+                                            Value="{x:Bind RequestedBoost, Mode=TwoWay}" />
+                                        <NumberBox
+                                            Grid.Column="2"
+                                            Header="Percent"
+                                            IsEnabled="{x:Bind CanApply, Mode=OneWay}"
+                                            LargeChange="5"
+                                            Maximum="100"
+                                            Minimum="0"
+                                            SmallChange="1"
+                                            SpinButtonPlacementMode="Inline"
+                                            Value="{x:Bind RequestedBoost, Mode=TwoWay}" />
+                                    </Grid>
+
+                                    <Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="96" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox
+                                            VerticalAlignment="Center"
+                                            Content="Reapply automatically"
+                                            IsChecked="{x:Bind PeriodicReapplyEnabled, Mode=TwoWay}" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Foreground="{StaticResource SecondaryTextBrush}"
+                                            Text="every" />
+                                        <NumberBox
+                                            Grid.Column="2"
+                                            IsEnabled="{x:Bind CanApply, Mode=OneWay}"
+                                            Minimum="1"
+                                            SmallChange="1"
+                                            SpinButtonPlacementMode="Inline"
+                                            Value="{x:Bind ReapplyIntervalMinutes, Mode=TwoWay}" />
+                                        <TextBlock
+                                            Grid.Column="3"
+                                            VerticalAlignment="Center"
+                                            Foreground="{StaticResource SecondaryTextBrush}"
+                                            Text="minutes" />
+                                        <TextBlock
+                                            Grid.Column="4"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            FontSize="12"
+                                            Foreground="{StaticResource SecondaryTextBrush}"
+                                            Text="{x:Bind ReapplyDescription, Mode=OneWay}" />
+                                    </Grid>
+
+                                    <Grid Grid.Row="3" Grid.ColumnSpan="2">
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontFamily="Segoe UI Variable Text"
+                                            FontSize="12"
+                                            Foreground="{StaticResource SecondaryTextBrush}"
+                                            Text="{x:Bind ApplyStatus, Mode=OneWay}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            FontFamily="Bahnschrift SemiBold"
+                                            FontSize="13"
+                                            Foreground="{StaticResource AccentBrush}"
+                                            Text="{x:Bind RequestedBoostText, Mode=OneWay}" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel x:Name="ControlFooter" Spacing="14" Visibility="Collapsed">
+                    <InfoBar
+                        IsClosable="False"
+                        IsOpen="True"
+                        Message="Boost changes add cooling above the firmware curve; they do not disable Dell thermal safeguards. Alienware Command Center can replace manual values when it changes profiles."
+                        Severity="Warning"
+                        Title="Firmware remains in charge" />
+                    <Grid ColumnSpacing="18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <CheckBox
+                            x:Name="RestoreOnExitCheckBox"
+                            VerticalAlignment="Center"
+                            Content="Restore firmware control when this app closes"
+                            Foreground="{StaticResource PrimaryTextBrush}"
+                            IsChecked="True" />
+                        <Button
+                            x:Name="RestoreButton"
+                            Grid.Column="1"
+                            Click="RestoreButton_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <SymbolIcon Symbol="Undo" />
+                                <TextBlock Text="Restore automatic" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
